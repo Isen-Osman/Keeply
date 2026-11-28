@@ -1,1 +1,7 @@
+<nav>
+  <a routerLink="/dashboard">Dashboard</a> |
+  <a routerLink="/products">Products</a> |
+  @if (auth.token) { <button (click)="logout()">Logout</button> }
+</nav>
+<hr />
 <router-outlet />
