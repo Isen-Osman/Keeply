@@ -6,14 +6,22 @@ import { AuthService } from '../../core/auth.service';
 @Component({
   standalone: true, imports: [FormsModule, RouterLink],
   template: `
-  <h2>Register</h2>
-  <form (ngSubmit)="submit()">
-    <input [(ngModel)]="email" name="email" placeholder="Email" />
-    <input [(ngModel)]="password" name="password" type="password" placeholder="Password" />
-    <button type="submit">Register</button>
-  </form>
-  <p>{{error}}</p>
-  <a routerLink="/login">Login</a>`
+  <section class="auth card">
+    <h2>Register</h2>
+    <form (ngSubmit)="submit()">
+      <label>Email
+        <input [(ngModel)]="email" name="email" type="email" required placeholder="you@example.com" />
+      </label>
+      <label>Password
+        <input [(ngModel)]="password" name="password" type="password" required placeholder="Password" />
+      </label>
+      <div class="form-actions">
+        <button type="submit">Register</button>
+        <a routerLink="/login">Back to login</a>
+      </div>
+    </form>
+    <p class="error">{{error}}</p>
+  </section>`
 })
 export class RegisterPage {
   private auth = inject(AuthService); private router = inject(Router);

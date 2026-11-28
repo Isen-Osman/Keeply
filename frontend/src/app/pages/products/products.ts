@@ -5,18 +5,40 @@ import { ApiService } from '../../core/api.service';
 @Component({
   standalone: true, imports: [FormsModule],
   template: `
-  <h2>Products</h2>
-  <form (ngSubmit)="create()">
-    <input [(ngModel)]="f.name" name="name" placeholder="Name" />
-    <input [(ngModel)]="f.store" name="store" placeholder="Store" />
-    <input [(ngModel)]="f.price" name="price" type="number" placeholder="Price" />
-    <input [(ngModel)]="f.purchaseDate" name="purchaseDate" type="date" />
-    <input [(ngModel)]="f.warrantyMonths" name="warrantyMonths" type="number" placeholder="Months" />
-    <button>Add</button>
-  </form>
-  @for (p of products; track p.id) {
-    <div>{{p.name}} - {{p.store}} - {{p.warrantyExpirationDate}} <button (click)="del(p.id)">Delete</button></div>
-  }`
+  <section>
+    <h2>Products</h2>
+    <form class="card form-grid" (ngSubmit)="create()">
+      <label>Name
+        <input [(ngModel)]="f.name" name="name" required placeholder="Name" />
+      </label>
+      <label>Store
+        <input [(ngModel)]="f.store" name="store" placeholder="Store" />
+      </label>
+      <label>Price
+        <input [(ngModel)]="f.price" name="price" type="number" placeholder="Price" />
+      </label>
+      <label>Purchase date
+        <input [(ngModel)]="f.purchaseDate" name="purchaseDate" type="date" />
+      </label>
+      <label>Warranty (months)
+        <input [(ngModel)]="f.warrantyMonths" name="warrantyMonths" type="number" placeholder="Months" />
+      </label>
+      <button>Add product</button>
+    </form>
+    <div class="list">
+      @for (p of products; track p.id) {
+        <div class="row">
+          <div class="row-main">
+            <strong>{{p.name}}</strong>
+            <small>{{p.store}} · warranty until {{p.warrantyExpirationDate}}</small>
+          </div>
+          <button class="danger" (click)="del(p.id)">Delete</button>
+        </div>
+      } @empty {
+        <p class="hint">No products yet.</p>
+      }
+    </div>
+  </section>`
 })
 export class ProductsPage implements OnInit {
   private api = inject(ApiService);

@@ -1,0 +1,217 @@
+$bg: #f6f7fb;
+$surface: #ffffff;
+$text: #111827;
+$muted: #6b7280;
+$line: #e5e7eb;
+$primary: #4f46e5;
+$danger: #dc2626;
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: $bg;
+  color: $text;
+}
+
+a {
+  color: $primary;
+}
+
+.app-header {
+  background: $surface;
+  border-bottom: 1px solid $line;
+
+  .nav {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+
+    .brand {
+      margin-right: auto;
+      color: $text;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    a {
+      color: $muted;
+      font-size: 14px;
+      text-decoration: none;
+
+      &:hover {
+        color: $primary;
+      }
+    }
+
+    button {
+      padding: 7px 12px;
+      background: transparent;
+      color: $muted;
+      border: 1px solid $line;
+      font-size: 14px;
+    }
+  }
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 16px;
+  background: $primary;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    filter: brightness(0.95);
+  }
+
+  &.danger {
+    padding: 7px 12px;
+    background: transparent;
+    color: $danger;
+    border: 1px solid #fecaca;
+    font-size: 14px;
+  }
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+.card {
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 1px 2px rgba($text, 0.04);
+}
+
+.auth {
+  max-width: 420px;
+  margin: 40px auto;
+}
+
+h2 {
+  margin: 0 0 20px;
+  font-size: 22px;
+}
+
+form {
+  display: grid;
+  gap: 14px;
+
+  &.form-grid {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    align-items: end;
+  }
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  color: $muted;
+  font-size: 13px;
+}
+
+input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid $line;
+  border-radius: 8px;
+  font: inherit;
+  color: $text;
+
+  &:focus {
+    outline: 2px solid rgba($primary, 0.2);
+    border-color: $primary;
+  }
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+}
+
+.error {
+  min-height: 20px;
+  margin: 12px 0 0;
+  color: $danger;
+  font-size: 14px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.stat {
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: 12px;
+  padding: 18px;
+
+  span {
+    display: block;
+    margin-bottom: 6px;
+    color: $muted;
+    font-size: 13px;
+  }
+
+  strong {
+    font-size: 24px;
+  }
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: 10px;
+
+  .row-main {
+    display: grid;
+    gap: 4px;
+
+    small {
+      color: $muted;
+    }
+  }
+}
+
+.hint {
+  color: $muted;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .nav {
+    flex-wrap: wrap;
+  }
+
+  main {
+    padding: 20px 14px;
+  }
+}
