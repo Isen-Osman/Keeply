@@ -222,9 +222,37 @@ input {
     }
   }
 
-  .row-actions {
+}
+
+.row-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.docs {
+  display: grid;
+  gap: 10px;
+  margin-top: -6px;
+  padding: 14px 16px;
+  background: rgba($surface, 0.65);
+  border: 1px dashed $line;
+  border-radius: 10px;
+
+  .upload {
+    font-size: 12px;
+  }
+
+  .doc-row {
     display: flex;
-    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+  }
+
+  .error {
+    min-height: 0;
+    margin: 0;
   }
 }
 
@@ -244,5 +272,10 @@ input {
 
   .form-grid {
     grid-template-columns: 1fr;
+  }
+
+  .row,
+  .doc-row {
+    flex-wrap: wrap;
   }
 }

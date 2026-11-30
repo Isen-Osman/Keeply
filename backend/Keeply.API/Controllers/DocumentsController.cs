@@ -33,6 +33,13 @@ public class DocumentsController : ControllerBase
         }
     }
 
+    [HttpGet("product/{productId:guid}")]
+    public async Task<IActionResult> GetByProduct(Guid productId)
+    {
+        var documents = await _documentService.GetByProductAsync(productId, User.GetUserId());
+        return Ok(documents);
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetById(Guid id)
     {

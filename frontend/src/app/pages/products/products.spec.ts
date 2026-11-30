@@ -52,4 +52,21 @@ describe('ProductsPage', () => {
     expect(page.editingId).toBeNull();
     expect(page.f.name).toBe('');
   });
+
+  it('loads documents when Files is toggled', () => {
+    const fixture = TestBed.createComponent(ProductsPage);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    http.expectOne(`${environment.apiUrl}/products`).flush([]);
+
+    page.toggleDocs('p1');
+
+    const req = http.expectOne(`${environment.apiUrl}/documents/product/p1`);
+    expect(req.request.method).toBe('GET');
+    req.flush([{ id: 'd1', productId: 'p1', fileName: 'receipt.pdf', uploadedAt: '2026-01-01T00:00:00Z' }]);
+    expect(page.docsByProduct['p1'][0].fileName).toBe('receipt.pdf');
+
+    page.toggleDocs('p1');
+    expect(page.openDocsId).toBeNull();
+  });
 });

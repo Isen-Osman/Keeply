@@ -39,9 +39,29 @@ import { ApiService } from '../../core/api.service';
           </div>
           <div class="row-actions">
             <button (click)="edit(p)">Edit</button>
+            <button (click)="toggleDocs(p.id)">Files</button>
             <button class="danger" (click)="del(p.id)">Delete</button>
           </div>
         </div>
+        @if (openDocsId === p.id) {
+          <div class="docs">
+            <label class="upload">Attach file
+              <input type="file" accept=".pdf,.jpg,.jpeg,.png,.txt" (change)="uploadDoc(p.id, $event)" />
+            </label>
+            @if (docError) { <p class="error">{{docError}}</p> }
+            @for (d of (docsByProduct[p.id] ?? []); track d.id) {
+              <div class="doc-row">
+                <span>{{d.fileName}}</span>
+                <div class="row-actions">
+                  <button (click)="downloadDoc(d)">Download</button>
+                  <button class="danger" (click)="removeDoc(p.id, d.id)">Delete</button>
+                </div>
+              </div>
+            } @empty {
+              <p class="hint">No documents yet.</p>
+            }
+          </div>
+        }
       } @empty {
         <p class="hint">No products yet.</p>
       }
@@ -53,6 +73,9 @@ export class ProductsPage implements OnInit {
   products: any[] = [];
   f: any = this.emptyForm();
   editingId: string | null = null;
+  docsByProduct: Record<string, any[]> = {};
+  openDocsId: string | null = null;
+  docError = '';
 
   ngOnInit() { this.load(); }
   load() { this.api.getProducts().subscribe(r => this.products = r); }
@@ -79,8 +102,45 @@ export class ProductsPage implements OnInit {
   del(id: string) {
     this.api.deleteProduct(id).subscribe(() => {
       if (this.editingId === id) this.cancel();
+      if (this.openDocsId === id) this.openDocsId = null;
+      delete this.docsByProduct[id];
       this.load();
     });
+  }
+  toggleDocs(id: string) {
+    if (this.openDocsId === id) {
+      this.openDocsId = null;
+      return;
+    }
+    this.openDocsId = id;
+    this.docError = '';
+    this.loadDocs(id);
+  }
+  loadDocs(id: string) {
+    this.api.getDocuments(id).subscribe(r => this.docsByProduct[id] = r);
+  }
+  uploadDoc(productId: string, event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.docError = '';
+    this.api.uploadDocument(productId, file).subscribe({
+      next: () => { input.value = ''; this.loadDocs(productId); },
+      error: () => { input.value = ''; this.docError = 'Upload failed'; }
+    });
+  }
+  downloadDoc(doc: any) {
+    this.api.downloadDocument(doc.id).subscribe(blob => {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = doc.fileName;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    });
+  }
+  removeDoc(productId: string, docId: string) {
+    this.api.deleteDocument(docId).subscribe(() => this.loadDocs(productId));
   }
   private emptyForm() { return { name: '', store: '', price: 0, purchaseDate: '', warrantyMonths: 12 }; }
 }
