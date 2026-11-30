@@ -4,9 +4,16 @@ import { AuthService } from './core/auth.service';
 
 @Component({
   selector: 'app-root', imports: [RouterOutlet, RouterLink],
-  templateUrl: './app.html', styleUrl: './app.css',
+  templateUrl: './app.html', styleUrl: './app.scss',
 })
 export class App {
-  auth = inject(AuthService); private router = inject(Router);
-  logout() { this.auth.logout().subscribe(() => this.router.navigateByUrl('/login')); }
+  auth = inject(AuthService);
+  private router = inject(Router);
+
+  logout() {
+    this.auth.logout().subscribe({
+      next: () => this.router.navigateByUrl('/login'),
+      error: () => this.router.navigateByUrl('/login'),
+    });
+  }
 }

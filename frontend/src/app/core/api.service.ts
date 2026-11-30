@@ -9,6 +9,7 @@ export class ApiService {
 
   getProducts() { return this.http.get<any[]>(this.url('/products')); }
   createProduct(body: any) { return this.http.post<any>(this.url('/products'), body); }
+  updateProduct(id: string, body: any) { return this.http.put<any>(this.url(`/products/${id}`), body); }
   deleteProduct(id: string) { return this.http.delete(this.url(`/products/${id}`)); }
 
   getWarranties() { return this.http.get<any[]>(this.url('/warranties')); }
@@ -20,6 +21,9 @@ export class ApiService {
 
   getDashboard() { return this.http.get<any>(this.url('/dashboard/summary')); }
 
+  getDocuments(productId: string) { return this.http.get<any[]>(this.url(`/documents/product/${productId}`)); }
+  downloadDocument(id: string) { return this.http.get(this.url(`/documents/${id}`), { responseType: 'blob' }); }
+  deleteDocument(id: string) { return this.http.delete(this.url(`/documents/${id}`)); }
   uploadDocument(productId: string, file: File) {
     const fd = new FormData(); fd.append('productId', productId); fd.append('file', file);
     return this.http.post<any>(this.url('/documents/upload'), fd);

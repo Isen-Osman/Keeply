@@ -66,6 +66,12 @@ public class DocumentService
         return (MapToResponse(document), document.FilePath);
     }
 
+    public async Task<List<DocumentResponse>> GetByProductAsync(Guid productId, Guid userId)
+    {
+        var documents = await _documentRepository.GetByProductIdAsync(productId, userId);
+        return documents.Select(MapToResponse).ToList();
+    }
+
     public async Task<bool> DeleteAsync(Guid id, Guid userId)
     {
         var document = await _documentRepository.GetByIdAsync(id, userId);

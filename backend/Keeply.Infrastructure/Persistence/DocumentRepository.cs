@@ -18,6 +18,14 @@ public class DocumentRepository : IDocumentRepository
         return await _dbContext.Documents.FirstOrDefaultAsync(d => d.Id == id && d.UserId == userId);
     }
 
+    public async Task<List<Document>> GetByProductIdAsync(Guid productId, Guid userId)
+    {
+        return await _dbContext.Documents
+            .Where(d => d.ProductId == productId && d.UserId == userId)
+            .OrderByDescending(d => d.UploadedAt)
+            .ToListAsync();
+    }
+
     public async Task AddAsync(Document document)
     {
         _dbContext.Documents.Add(document);

@@ -16,6 +16,9 @@ public class FakeDocumentRepository : IDocumentRepository
     public Task<Document?> GetByIdAsync(Guid id, Guid userId) =>
         Task.FromResult(_documents.FirstOrDefault(d => d.Id == id && d.UserId == userId));
 
+    public Task<List<Document>> GetByProductIdAsync(Guid productId, Guid userId) =>
+        Task.FromResult(_documents.Where(d => d.ProductId == productId && d.UserId == userId).ToList());
+
     public Task AddAsync(Document document)
     {
         _documents.Add(document);

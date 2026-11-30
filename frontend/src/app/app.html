@@ -1,7 +1,16 @@
-<nav>
-  <a routerLink="/dashboard">Dashboard</a> |
-  <a routerLink="/products">Products</a> |
-  @if (auth.token) { <button (click)="logout()">Logout</button> }
-</nav>
-<hr />
-<router-outlet />
+<header class="app-header">
+  <nav class="nav">
+    <a class="brand" routerLink="/dashboard">Keeply</a>
+    @if (auth.loggedIn()) {
+      <a routerLink="/dashboard">Dashboard</a>
+      <a routerLink="/products">Products</a>
+      <button (click)="logout()">Logout</button>
+    } @else {
+      <a routerLink="/login">Login</a>
+      <a routerLink="/register">Register</a>
+    }
+  </nav>
+</header>
+<main>
+  <router-outlet />
+</main>
