@@ -9,6 +9,7 @@ export class ApiService {
 
   getProducts() { return this.http.get<any[]>(this.url('/products')); }
   createProduct(body: any) { return this.http.post<any>(this.url('/products'), body); }
+  updateProduct(id: string, body: any) { return this.http.put<any>(this.url(`/products/${id}`), body); }
   deleteProduct(id: string) { return this.http.delete(this.url(`/products/${id}`)); }
 
   getWarranties() { return this.http.get<any[]>(this.url('/warranties')); }
