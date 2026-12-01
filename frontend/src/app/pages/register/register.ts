@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
@@ -20,11 +20,11 @@ import { AuthService } from '../../core/auth.service';
         <a routerLink="/login">Back to login</a>
       </div>
     </form>
-    <p class="error">{{error}}</p>
+    <p class="error">{{error()}}</p>
   </section>`
 })
 export class RegisterPage {
   private auth = inject(AuthService); private router = inject(Router);
-  email = ''; password = ''; error = '';
-  submit() { this.auth.register(this.email, this.password).subscribe({ next: () => this.router.navigateByUrl('/dashboard'), error: e => this.error = e.error?.title || 'Register failed' }); }
+  email = ''; password = ''; error = signal('');
+  submit() { this.auth.register(this.email, this.password).subscribe({ next: () => this.router.navigateByUrl('/dashboard'), error: e => this.error.set(e.error?.title || 'Register failed') }); }
 }
