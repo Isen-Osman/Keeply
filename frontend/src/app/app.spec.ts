@@ -33,6 +33,8 @@ describe('App', () => {
     fixture.detectChanges();
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Dashboard');
+    expect(text).toContain('Products');
+    expect(text).toContain('Warranties');
     expect(text).toContain('Logout');
     expect(text).not.toContain('Login');
   });

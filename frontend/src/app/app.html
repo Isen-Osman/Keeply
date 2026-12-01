@@ -4,6 +4,7 @@
     @if (auth.loggedIn()) {
       <a routerLink="/dashboard">Dashboard</a>
       <a routerLink="/products">Products</a>
+      <a routerLink="/warranties">Warranties</a>
       <button (click)="logout()">Logout</button>
     } @else {
       <a routerLink="/login">Login</a>

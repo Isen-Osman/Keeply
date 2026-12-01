@@ -8,14 +8,18 @@ export class ApiService {
   private url = (p: string) => `${environment.apiUrl}${p}`;
 
   getProducts() { return this.http.get<any[]>(this.url('/products')); }
+  getProduct(id: string) { return this.http.get<any>(this.url(`/products/${id}`)); }
   createProduct(body: any) { return this.http.post<any>(this.url('/products'), body); }
   updateProduct(id: string, body: any) { return this.http.put<any>(this.url(`/products/${id}`), body); }
   deleteProduct(id: string) { return this.http.delete(this.url(`/products/${id}`)); }
 
   getWarranties() { return this.http.get<any[]>(this.url('/warranties')); }
   getExpiring(days = 30) { return this.http.get<any[]>(this.url(`/warranties/expiring?days=${days}`)); }
+  getExpired() { return this.http.get<any[]>(this.url('/warranties/expired')); }
+  getWarranty(id: string) { return this.http.get<any>(this.url(`/warranties/${id}`)); }
 
   getClaims() { return this.http.get<any[]>(this.url('/claims')); }
+  getClaim(id: string) { return this.http.get<any>(this.url(`/claims/${id}`)); }
   createClaim(body: any) { return this.http.post<any>(this.url('/claims'), body); }
   updateClaimStatus(id: string, status: string) { return this.http.patch<any>(this.url(`/claims/${id}/status`), { status }); }
 
