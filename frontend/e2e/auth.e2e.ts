@@ -27,7 +27,7 @@ test.describe('authentication', () => {
 
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
-    await expect(page.getByText('Active warranties')).toBeVisible();
+    await expect(page.getByText('Warranty health')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Logout' })).toBeVisible();
   });
 
