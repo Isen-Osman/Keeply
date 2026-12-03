@@ -1,116 +1,204 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
+import { Icon } from '../../ui/icon';
 
 @Component({
-  standalone: true, imports: [FormsModule],
+  standalone: true, imports: [FormsModule, Icon],
   template: `
-  <section>
-    <h2>Products</h2>
-    <form #productForm="ngForm" novalidate class="card form-grid product-form" (ngSubmit)="save()">
-      <div class="card-head">
-        <div>
-          <h3>{{ editingId ? 'Edit product' : 'Add a product' }}</h3>
-          <p class="hint">{{ editingId ? 'Update the details below.' : 'Keep your warranty info in one place.' }}</p>
-        </div>
-        @if (editingId) {
-          <button type="button" class="danger" (click)="cancel()">Cancel</button>
-        }
+  <section class="flex flex-col gap-8">
+    <header class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <span class="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+          <app-icon name="package" [size]="14" /> Inventory
+        </span>
+        <h1 class="mt-3 text-3xl font-extrabold tracking-tight">Products</h1>
+        <p class="mt-1 text-sm text-base-content/60">Add products and keep documents and claims organized.</p>
       </div>
-      <label class="field">Name
-        <input [(ngModel)]="f.name" name="name" required placeholder="Name" />
-      </label>
-      <label class="field">Store
-        <input [(ngModel)]="f.store" name="store" required placeholder="Store" />
-      </label>
-      <label class="field">Price
-        <input [(ngModel)]="f.price" name="price" type="number" min="0" placeholder="Price" />
-      </label>
-      <label class="field">Purchased
-        <input [(ngModel)]="f.purchaseDate" name="purchaseDate" type="date" required />
-      </label>
-      <label class="field">Months
-        <input [(ngModel)]="f.warrantyMonths" name="warrantyMonths" type="number" min="0" max="600" placeholder="Months" />
-      </label>
-      <div class="form-actions">
-        <button type="submit">{{ editingId ? 'Save changes' : 'Add product' }}</button>
-      </div>
-      @if (productForm.submitted && productForm.invalid) {
-        <p class="error form-message">Fill in name, store and purchase date.</p>
-      }
-      @if (saveError()) { <p class="error form-message">{{saveError()}}</p> }
-    </form>
-    <div class="list">
-      @for (p of products(); track p.id) {
-        <div class="row">
-          <div class="row-main">
-            <strong>{{p.name}}</strong>
-            <small>{{p.store}} · warranty until {{p.warrantyExpirationDate}}</small>
-          </div>
-          <div class="row-actions">
-            <button (click)="edit(p)">Edit</button>
-            <button (click)="toggleDocs(p.id)">Files</button>
-            <button (click)="toggleClaims(p.id)">Claim</button>
-            <button class="danger" (click)="del(p.id)">Delete</button>
-          </div>
-        </div>
-        @if (openDocsId === p.id) {
-          <div class="docs">
-            <label class="upload">Attach file
-              <input type="file" accept=".pdf,.jpg,.jpeg,.png,.txt" (change)="uploadDoc(p.id, $event)" />
-            </label>
-            @if (docError()) { <p class="error">{{docError()}}</p> }
-            @for (d of (docsByProduct()[p.id] ?? []); track d.id) {
-              <div class="doc-row">
-                <span>{{d.fileName}}</span>
-                <div class="row-actions">
-                  <button (click)="downloadDoc(d)">Download</button>
-                  <button class="danger" (click)="removeDoc(p.id, d.id)">Delete</button>
-                </div>
-              </div>
-            } @empty {
-              <p class="hint">No documents yet.</p>
-            }
-          </div>
-        }
-        @if (openClaimsId === p.id) {
-          <div class="docs">
-            <label class="upload">Description
-              <input [(ngModel)]="claimDescription" (keyup.enter)="createClaim(p.id)" placeholder="What is wrong?" />
-            </label>
-            <div class="form-actions">
-              <button type="button" (click)="createClaim(p.id)">Open claim</button>
+      <span class="badge badge-lg badge-outline badge-primary">{{products().length}} items</span>
+    </header>
+
+    <form #productForm="ngForm" novalidate class="rise rounded-[2rem] border border-white/60 bg-base-100/80 shadow-xl shadow-primary/5 backdrop-blur" (ngSubmit)="save()">
+      <div class="p-6 sm:p-8">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-primary-content shadow-lg shadow-primary/25">
+              <app-icon [name]="editingId ? 'pencil' : 'plus'" [size]="20" />
+            </span>
+            <div>
+              <h2 class="text-lg font-bold">{{ editingId ? 'Edit product' : 'Add a product' }}</h2>
+              <p class="text-sm text-base-content/60">{{ editingId ? 'Update the details below.' : 'Keep your warranty info in one place.' }}</p>
             </div>
-            @if (claimError()) { <p class="error">{{claimError()}}</p> }
-            @for (c of (claimsByProduct()[p.id] ?? []); track c.id) {
-              <div class="doc-row">
-                <div class="row-main">
-                  <strong>{{c.description}}</strong>
-                  <small>{{c.createdAt}} · {{c.status}}</small>
-                </div>
-                <div class="row-actions">
-                  <button type="button" (click)="showClaim(c.id)">Details</button>
-                  <select [ngModel]="c.status" (ngModelChange)="changeStatus(c.id, $event)">
-                    @for (s of statuses; track s) { <option [value]="s">{{s}}</option> }
-                  </select>
+          </div>
+          @if (editingId) {
+            <button type="button" class="btn btn-sm btn-ghost gap-1.5 text-base-content/60 hover:text-error" (click)="cancel()">
+              <app-icon name="x" [size]="16" /> Cancel
+            </button>
+          }
+        </div>
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <label class="block">
+            <span class="field-label">Name</span>
+            <div class="relative">
+              <app-icon name="tag" [size]="16" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40" />
+              <input class="input w-full pl-10" [(ngModel)]="f.name" name="name" required placeholder="Name" />
+            </div>
+          </label>
+          <label class="block">
+            <span class="field-label">Store</span>
+            <div class="relative">
+              <app-icon name="store" [size]="16" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40" />
+              <input class="input w-full pl-10" [(ngModel)]="f.store" name="store" required placeholder="Store" />
+            </div>
+          </label>
+          <label class="block">
+            <span class="field-label">Price</span>
+            <div class="relative">
+              <app-icon name="tag" [size]="16" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40" />
+              <input class="input w-full pl-10" [(ngModel)]="f.price" name="price" type="number" min="0" placeholder="Price" />
+            </div>
+          </label>
+          <label class="block">
+            <span class="field-label">Purchased</span>
+            <div class="relative">
+              <app-icon name="calendar" [size]="16" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40" />
+              <input class="input w-full pl-10" [(ngModel)]="f.purchaseDate" name="purchaseDate" type="date" required />
+            </div>
+          </label>
+          <label class="block">
+            <span class="field-label">Warranty months</span>
+            <div class="relative">
+              <app-icon name="clock" [size]="16" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40" />
+              <input class="input w-full pl-10" [(ngModel)]="f.warrantyMonths" name="warrantyMonths" type="number" min="0" max="600" placeholder="Months" />
+            </div>
+          </label>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <button type="submit" class="btn btn-primary gap-2 shadow-lg shadow-primary/25">
+            <app-icon [name]="editingId ? 'check' : 'plus'" [size]="18" />
+            {{ editingId ? 'Save changes' : 'Add product' }}
+          </button>
+          @if (productForm.submitted && productForm.invalid) {
+            <span class="text-sm text-error">Fill in name, store and purchase date.</span>
+          }
+          @if (saveError()) { <span class="text-sm text-error">{{saveError()}}</span> }
+        </div>
+      </div>
+    </form>
+
+    <div class="flex flex-col gap-4">
+      @for (p of products(); track p.id) {
+        @let st = warrantyState(p.warrantyExpirationDate);
+        <div class="rise rounded-[1.75rem] border border-white/60 bg-base-100/80 shadow-sm backdrop-blur transition duration-300 hover:shadow-xl hover:shadow-primary/10">
+          <div class="p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div class="flex min-w-0 items-center gap-4">
+                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary/15 to-secondary/15 text-primary">
+                  <app-icon name="package" [size]="24" />
+                </span>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="truncate text-lg font-bold">{{p.name}}</h3>
+                    <span class="badge badge-sm {{st.cls}}">{{st.label}}</span>
+                  </div>
+                  <p class="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-base-content/60">
+                    <span class="inline-flex items-center gap-1"><app-icon name="store" [size]="14" /> {{p.store}}</span>
+                    <span class="text-base-content/30">•</span>
+                    <span class="inline-flex items-center gap-1"><app-icon name="shield" [size]="14" /> until {{p.warrantyExpirationDate}}</span>
+                  </p>
                 </div>
               </div>
-            } @empty {
-              <p class="hint">No claims yet.</p>
-            }
-            @if (claimDetail(); as detail) {
-              <div class="claim-detail">
-                <div class="row-main">
-                  <strong>{{detail.description}}</strong>
-                  <small>{{detail.status}} · {{detail.createdAt}}</small>
+              <div class="flex flex-wrap gap-2">
+                <button class="btn btn-sm btn-ghost gap-1.5" (click)="edit(p)"><app-icon name="pencil" [size]="15" /> Edit</button>
+                <button class="btn btn-sm gap-1.5" [class.btn-primary]="openDocsId === p.id" [class.btn-ghost]="openDocsId !== p.id" (click)="toggleDocs(p.id)"><app-icon name="file" [size]="15" /> Files</button>
+                <button class="btn btn-sm gap-1.5" [class.btn-secondary]="openClaimsId === p.id" [class.btn-ghost]="openClaimsId !== p.id" (click)="toggleClaims(p.id)"><app-icon name="message" [size]="15" /> Claim</button>
+                <button class="btn btn-sm btn-ghost gap-1.5 text-base-content/60 hover:text-error" (click)="del(p.id)"><app-icon name="trash" [size]="15" /> Delete</button>
+              </div>
+            </div>
+
+            @if (openDocsId === p.id) {
+              <div class="mt-5 rounded-2xl border border-dashed border-primary/30 bg-primary/5 p-4 sm:p-5">
+                <div class="flex flex-col gap-3">
+                  <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="flex items-center gap-2 text-sm font-semibold"><app-icon name="file" [size]="16" /> Documents</p>
+                    <label class="btn btn-sm btn-outline btn-primary gap-1.5">
+                      <app-icon name="upload" [size]="15" /> Attach file
+                      <input type="file" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.txt" (change)="uploadDoc(p.id, $event)" />
+                    </label>
+                  </div>
+                  @if (docError()) { <div class="alert alert-error py-2 text-sm">{{docError()}}</div> }
+                  @for (d of (docsByProduct()[p.id] ?? []); track d.id) {
+                    <div class="flex items-center justify-between gap-3 rounded-xl border border-base-300/60 bg-base-100 px-3 py-2">
+                      <span class="flex min-w-0 items-center gap-2 text-sm"><app-icon name="file" [size]="16" class="text-primary" /> <span class="truncate">{{d.fileName}}</span></span>
+                      <div class="flex shrink-0 gap-1">
+                        <button class="btn btn-xs btn-ghost gap-1" (click)="downloadDoc(d)"><app-icon name="download" [size]="14" /> Download</button>
+                        <button class="btn btn-xs btn-ghost text-base-content/60 hover:text-error" (click)="removeDoc(p.id, d.id)"><app-icon name="trash" [size]="14" /></button>
+                      </div>
+                    </div>
+                  } @empty {
+                    <p class="text-sm text-base-content/60">No documents yet.</p>
+                  }
                 </div>
-                <button type="button" class="danger" (click)="claimDetail.set(null)">Close</button>
+              </div>
+            }
+
+            @if (openClaimsId === p.id) {
+              <div class="mt-5 rounded-2xl border border-dashed border-secondary/30 bg-secondary/5 p-4 sm:p-5">
+                <div class="flex flex-col gap-3">
+                  <p class="flex items-center gap-2 text-sm font-semibold"><app-icon name="message" [size]="16" /> Claims</p>
+                  <div class="flex flex-col gap-2 sm:flex-row">
+                    <input class="input input-sm w-full" [(ngModel)]="claimDescription" (keyup.enter)="createClaim(p.id)" placeholder="Describe the issue..." />
+                    <button class="btn btn-sm btn-primary shrink-0 gap-1.5" type="button" (click)="createClaim(p.id)"><app-icon name="plus" [size]="15" /> Open claim</button>
+                  </div>
+                  @if (claimError()) { <div class="alert alert-error py-2 text-sm">{{claimError()}}</div> }
+                  @for (c of (claimsByProduct()[p.id] ?? []); track c.id) {
+                    <div class="rounded-xl border border-base-300/60 bg-base-100 p-3">
+                      <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="min-w-0 space-y-1">
+                          <p class="truncate text-sm font-semibold">{{c.description}}</p>
+                          <div class="flex flex-wrap items-center gap-2 text-xs text-base-content/60">
+                            <span class="inline-flex items-center gap-1"><app-icon name="clock" [size]="13" /> {{c.createdAt}}</span>
+                            <span class="badge badge-sm {{statusBadge(c.status)}}">{{c.status}}</span>
+                          </div>
+                        </div>
+                        <div class="flex shrink-0 flex-wrap items-center gap-2">
+                          <button class="btn btn-xs btn-ghost" (click)="showClaim(c.id)">Details</button>
+                          <select class="select select-sm" [ngModel]="c.status" (ngModelChange)="changeStatus(c.id, $event)">
+                            @for (s of statuses; track s) { <option [value]="s">{{s}}</option> }
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  } @empty {
+                    <p class="text-sm text-base-content/60">No claims yet.</p>
+                  }
+                  @if (claimDetail(); as detail) {
+                    <div class="rounded-xl border border-primary/30 bg-primary/5 p-4">
+                      <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="space-y-1">
+                          <p class="text-sm font-semibold">{{detail.description}}</p>
+                          <div class="flex flex-wrap items-center gap-2 text-xs text-base-content/60">
+                            <span class="badge badge-sm {{statusBadge(detail.status)}}">{{detail.status}}</span>
+                            <span>{{detail.createdAt}}</span>
+                          </div>
+                        </div>
+                        <button class="btn btn-xs btn-ghost gap-1" (click)="claimDetail.set(null)"><app-icon name="x" [size]="14" /> Close</button>
+                      </div>
+                    </div>
+                  }
+                </div>
               </div>
             }
           </div>
-        }
+        </div>
       } @empty {
-        <p class="hint">No products yet.</p>
+        <div class="rounded-[2rem] border border-dashed border-base-300 bg-base-100/60 p-12 text-center">
+          <span class="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-primary/10 text-primary"><app-icon name="package" [size]="30" /></span>
+          <h3 class="mt-4 text-lg font-bold">No products yet</h3>
+          <p class="mt-1 text-sm text-base-content/60">Add your first product using the form above.</p>
+        </div>
       }
     </div>
   </section>`
@@ -256,6 +344,22 @@ export class ProductsPage implements OnInit {
       next: () => this.loadClaims(),
       error: () => this.claimError.set('Status update failed')
     });
+  }
+  warrantyState(date: string): { label: string; cls: string } {
+    if (!date) return { label: 'No warranty', cls: 'badge-ghost' };
+    const days = Math.ceil((new Date(date).getTime() - Date.now()) / 86400000);
+    if (days < 0) return { label: 'Expired', cls: 'badge-error' };
+    if (days <= 30) return { label: `${days}d left`, cls: 'badge-warning' };
+    return { label: 'Active', cls: 'badge-success' };
+  }
+  statusBadge(status: string) {
+    switch (status) {
+      case 'Open': return 'badge-warning';
+      case 'InProgress': return 'badge-info';
+      case 'Resolved': return 'badge-success';
+      case 'Rejected': return 'badge-error';
+      default: return 'badge-ghost';
+    }
   }
   private emptyForm() { return { name: '', store: '', price: 0, purchaseDate: new Date().toISOString().slice(0, 10), warrantyMonths: 12 }; }
 }
