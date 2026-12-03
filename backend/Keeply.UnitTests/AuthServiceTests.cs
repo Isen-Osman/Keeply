@@ -86,6 +86,63 @@ public class AuthServiceTests
         Assert.Null(user.RefreshTokenExpiryTime);
     }
 
+    [Fact]
+    public async Task GetProfileAsync_ReturnsEmail_ForExistingUser()
+    {
+        var id = Guid.NewGuid();
+        var repo = new FakeUserRepository([new User { Id = id, Email = "a@b.com" }]);
+        var service = CreateService(repo);
+
+        var profile = await service.GetProfileAsync(id);
+
+        Assert.NotNull(profile);
+        Assert.Equal("a@b.com", profile!.Email);
+    }
+
+    [Fact]
+    public async Task GetProfileAsync_ReturnsNull_ForUnknownUser()
+    {
+        var service = CreateService();
+
+        Assert.Null(await service.GetProfileAsync(Guid.NewGuid()));
+    }
+
+    [Fact]
+    public async Task ChangePasswordAsync_UpdatesHash_WhenCurrentPasswordCorrect()
+    {
+        var user = new User { Id = Guid.NewGuid(), Email = "a@b.com", PasswordHash = "HASH:current" };
+        var repo = new FakeUserRepository([user]);
+        var service = CreateService(repo);
+
+        var result = await service.ChangePasswordAsync(user.Id, new ChangePasswordRequest("current", "newpass"));
+
+        Assert.Equal(ChangePasswordResult.Success, result);
+        Assert.Equal("HASH:newpass", user.PasswordHash);
+    }
+
+    [Fact]
+    public async Task ChangePasswordAsync_ReturnsIncorrectPassword_WhenCurrentWrong()
+    {
+        var user = new User { Id = Guid.NewGuid(), Email = "a@b.com", PasswordHash = "HASH:current" };
+        var repo = new FakeUserRepository([user]);
+        var service = CreateService(repo);
+
+        var result = await service.ChangePasswordAsync(user.Id, new ChangePasswordRequest("wrong", "newpass"));
+
+        Assert.Equal(ChangePasswordResult.IncorrectPassword, result);
+        Assert.Equal("HASH:current", user.PasswordHash);
+    }
+
+    [Fact]
+    public async Task ChangePasswordAsync_ReturnsNotFound_ForUnknownUser()
+    {
+        var service = CreateService();
+
+        var result = await service.ChangePasswordAsync(Guid.NewGuid(), new ChangePasswordRequest("current", "newpass"));
+
+        Assert.Equal(ChangePasswordResult.NotFound, result);
+    }
+
     private static AuthService CreateService(FakeUserRepository? repo = null) =>
         new(repo ?? new FakeUserRepository(), new FakePasswordHasher(), new FakeJwtTokenGenerator());
 }

@@ -57,7 +57,27 @@ public class ApiIntegrationTests : IClassFixture<CustomWebApplicationFactory>
         Assert.Equal(1, summary.OpenClaims);
     }
 
+    [Fact]
+    public async Task ProfileAndChangePassword_Work()
+    {
+        var email = $"user{Guid.NewGuid():N}@test.com";
+        var register = await _client.PostAsJsonAsync("/api/auth/register", new { email, password = "Password123!" });
+        register.EnsureSuccessStatusCode();
+        var auth = await register.Content.ReadFromJsonAsync<AuthResponse>();
+        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth!.Token);
+
+        var me = await _client.GetFromJsonAsync<ProfileResponse>("/api/auth/me");
+        Assert.Equal(email, me!.Email);
+
+        var change = await _client.PostAsJsonAsync("/api/auth/change-password", new { currentPassword = "Password123!", newPassword = "NewPassword456!" });
+        Assert.Equal(HttpStatusCode.NoContent, change.StatusCode);
+
+        var login = await _client.PostAsJsonAsync("/api/auth/login", new { email, password = "NewPassword456!" });
+        Assert.True(login.IsSuccessStatusCode);
+    }
+
     private record AuthResponse(string Token, string RefreshToken);
+    private record ProfileResponse(Guid Id, string Email);
     private record ProductResponse(Guid Id, Guid UserId, string Name, string Store, decimal Price, DateOnly PurchaseDate, int WarrantyMonths, DateOnly WarrantyExpirationDate);
     private record DashboardSummary(int TotalProducts, int ActiveWarranties, int ExpiringWarranties, int ExpiredWarranties, int OpenClaims, int TotalDocuments);
 }

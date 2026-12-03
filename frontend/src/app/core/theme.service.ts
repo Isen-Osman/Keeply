@@ -12,9 +12,12 @@ export class ThemeService {
   }
 
   toggle() {
-    const next: ThemeName = this.theme() === 'keeply' ? 'keeplydark' : 'keeply';
-    this.theme.set(next);
-    this.apply(next);
+    this.setTheme(this.theme() === 'keeply' ? 'keeplydark' : 'keeply');
+  }
+
+  setTheme(theme: ThemeName) {
+    this.theme.set(theme);
+    this.apply(theme);
   }
 
   isDark() {

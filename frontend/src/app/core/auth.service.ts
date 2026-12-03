@@ -4,6 +4,7 @@ import { tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 type AuthResponse = { token: string; refreshToken: string };
+type Profile = { id: string; email: string };
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -23,6 +24,12 @@ export class AuthService {
   logout() {
     const refreshToken = localStorage.getItem('refreshToken');
     return this.http.post(`${environment.apiUrl}/auth/logout`, { refreshToken }).pipe(tap({ next: () => this.clear(), error: () => this.clear() }));
+  }
+  me() {
+    return this.http.get<Profile>(`${environment.apiUrl}/auth/me`);
+  }
+  changePassword(currentPassword: string, newPassword: string) {
+    return this.http.post(`${environment.apiUrl}/auth/change-password`, { currentPassword, newPassword });
   }
   get token() { return localStorage.getItem('token'); }
   private setTokens(r: AuthResponse) { localStorage.setItem('token', r.token); localStorage.setItem('refreshToken', r.refreshToken); this.loggedIn.set(true); }

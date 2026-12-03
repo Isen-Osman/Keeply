@@ -13,6 +13,9 @@ public class FakeUserRepository : IUserRepository
             _users.AddRange(users);
     }
 
+    public Task<User?> GetByIdAsync(Guid id) =>
+        Task.FromResult(_users.FirstOrDefault(u => u.Id == id));
+
     public Task<User?> GetByEmailAsync(string email) =>
         Task.FromResult(_users.FirstOrDefault(u => u.Email == email));
 

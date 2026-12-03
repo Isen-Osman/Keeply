@@ -1,5 +1,7 @@
 using Keeply.Application.DTOs.Auth;
 using Keeply.Application.Services;
+using Keeply.API.Extensions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Keeply.API.Controllers;
@@ -41,5 +43,26 @@ public class AuthController : ControllerBase
     {
         var success = await _authService.LogoutAsync(request.RefreshToken);
         return success ? NoContent() : Unauthorized();
+    }
+
+    [HttpGet("me")]
+    [Authorize]
+    public async Task<IActionResult> Me()
+    {
+        var profile = await _authService.GetProfileAsync(User.GetUserId());
+        return profile is null ? NotFound() : Ok(profile);
+    }
+
+    [HttpPost("change-password")]
+    [Authorize]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request)
+    {
+        var result = await _authService.ChangePasswordAsync(User.GetUserId(), request);
+        return result switch
+        {
+            ChangePasswordResult.Success => NoContent(),
+            ChangePasswordResult.NotFound => NotFound(),
+            _ => Problem(title: "Current password is incorrect.", statusCode: StatusCodes.Status400BadRequest)
+        };
     }
 }
