@@ -7,3 +7,9 @@ export const authGuard: CanActivateFn = () => {
   const router = inject(Router);
   return auth.token ? true : router.createUrlTree(['/login']);
 };
+
+export const guestGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  return auth.token ? router.createUrlTree(['/dashboard']) : true;
+};
