@@ -26,6 +26,14 @@ public class DocumentRepository : IDocumentRepository
             .ToListAsync();
     }
 
+    public async Task<List<Document>> GetByUserIdAsync(Guid userId)
+    {
+        return await _dbContext.Documents
+            .Where(d => d.UserId == userId)
+            .OrderByDescending(d => d.UploadedAt)
+            .ToListAsync();
+    }
+
     public async Task AddAsync(Document document)
     {
         _dbContext.Documents.Add(document);

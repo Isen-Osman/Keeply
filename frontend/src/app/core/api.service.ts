@@ -26,6 +26,7 @@ export class ApiService {
   getDashboard() { return this.http.get<any>(this.url('/dashboard/summary')); }
 
   getDocuments(productId: string) { return this.http.get<any[]>(this.url(`/documents/product/${productId}`)); }
+  getAllDocuments() { return this.http.get<any[]>(this.url('/documents')); }
   downloadDocument(id: string) { return this.http.get(this.url(`/documents/${id}`), { responseType: 'blob' }); }
   deleteDocument(id: string) { return this.http.delete(this.url(`/documents/${id}`)); }
   uploadDocument(productId: string, file: File) {
