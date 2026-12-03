@@ -22,6 +22,7 @@ describe('ProductsPage', () => {
     const page = fixture.componentInstance;
     fixture.detectChanges();
     http.expectOne(`${environment.apiUrl}/products`).flush([]);
+    http.expectOne(`${environment.apiUrl}/documents`).flush([]);
 
     const product = {
       id: 'p1',
@@ -53,6 +54,7 @@ describe('ProductsPage', () => {
     req.flush({ ...product, name: 'Laptop Pro' });
 
     http.expectOne(`${environment.apiUrl}/products`).flush([]);
+    http.expectOne(`${environment.apiUrl}/documents`).flush([]);
     expect(page.editingId).toBeNull();
     expect(page.f.name).toBe('');
   });
@@ -62,6 +64,7 @@ describe('ProductsPage', () => {
     const page = fixture.componentInstance;
     fixture.detectChanges();
     http.expectOne(`${environment.apiUrl}/products`).flush([]);
+    http.expectOne(`${environment.apiUrl}/documents`).flush([]);
 
     page.toggleDocs('p1');
 
@@ -79,6 +82,7 @@ describe('ProductsPage', () => {
     const page = fixture.componentInstance;
     fixture.detectChanges();
     http.expectOne(`${environment.apiUrl}/products`).flush([]);
+    http.expectOne(`${environment.apiUrl}/documents`).flush([]);
     page.products.set([{ id: 'p1', name: 'Laptop', store: 'Store', warrantyExpirationDate: '2028-01-15' }]);
     fixture.detectChanges();
 
@@ -118,6 +122,7 @@ describe('ProductsPage', () => {
     const page = fixture.componentInstance;
     fixture.detectChanges();
     http.expectOne(`${environment.apiUrl}/products`).flush([]);
+    http.expectOne(`${environment.apiUrl}/documents`).flush([]);
 
     expect(page.f.purchaseDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     page.f.store = '';
@@ -132,6 +137,7 @@ describe('ProductsPage', () => {
     post.flush({ id: 'p1', ...post.request.body });
 
     http.expectOne(`${environment.apiUrl}/products`).flush([{ id: 'p1', name: 'New' }]);
+    http.expectOne(`${environment.apiUrl}/documents`).flush([]);
     expect(page.f.name).toBe('');
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('New');

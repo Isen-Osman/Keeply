@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { ConfirmService } from '../../core/confirm.service';
@@ -64,9 +64,13 @@ import { NiceDatePipe, PricePipe } from '../../ui/format.pipes';
             <div class="p-5 sm:p-6">
               <div class="flex flex-wrap items-center justify-between gap-4">
                 <div class="flex min-w-0 items-center gap-4">
-                  <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary/15 to-secondary/15 text-primary">
-                    <app-icon name="package" [size]="24" />
-                  </span>
+                  @if (imageByProduct()[p.id]; as img) {
+                    <img [src]="img" [alt]="p.name" class="h-12 w-12 shrink-0 rounded-2xl object-cover ring-1 ring-base-content/10" />
+                  } @else {
+                    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary/15 to-secondary/15 text-primary">
+                      <app-icon name="package" [size]="24" />
+                    </span>
+                  }
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
                       <h3 class="truncate text-lg font-bold">{{p.name}}</h3>
@@ -83,6 +87,11 @@ import { NiceDatePipe, PricePipe } from '../../ui/format.pipes';
                 </div>
                 <div class="flex flex-wrap gap-2">
                   <button class="btn btn-sm btn-ghost gap-1.5" (click)="edit(p)"><app-icon name="pencil" [size]="15" /> Edit</button>
+                  <label class="btn btn-sm btn-ghost gap-1.5" [class.btn-disabled]="photoBusy() === p.id">
+                    @if (photoBusy() === p.id) { <span class="loading loading-spinner loading-xs"></span> } @else { <app-icon name="image" [size]="15" /> }
+                    Photo
+                    <input type="file" class="hidden" accept="image/png,image/jpeg" (change)="uploadPhoto(p.id, $event)" />
+                  </label>
                   <button class="btn btn-sm gap-1.5" [class.btn-primary]="openDocsId === p.id" [class.btn-ghost]="openDocsId !== p.id" (click)="toggleDocs(p.id)"><app-icon name="file" [size]="15" /> Files</button>
                   <button class="btn btn-sm gap-1.5" [class.btn-secondary]="openClaimsId === p.id" [class.btn-ghost]="openClaimsId !== p.id" (click)="toggleClaims(p.id)"><app-icon name="message" [size]="15" /> Claim</button>
                   <button class="btn btn-sm btn-ghost gap-1.5 text-base-content/60 hover:text-error" (click)="del(p.id)"><app-icon name="trash" [size]="15" /> Delete</button>
@@ -282,7 +291,7 @@ import { NiceDatePipe, PricePipe } from '../../ui/format.pipes';
     </div>
   }`
 })
-export class ProductsPage implements OnInit {
+export class ProductsPage implements OnInit, OnDestroy {
   private api = inject(ApiService);
   private toast = inject(ToastService);
   private confirm = inject(ConfirmService);
@@ -298,6 +307,9 @@ export class ProductsPage implements OnInit {
   openDocsId: string | null = null;
   docError = signal('');
   uploading = signal(false);
+  photoBusy = signal<string | null>(null);
+  imageByProduct = signal<Record<string, string>>({});
+  private objectUrls: string[] = [];
   claimsByProduct = signal<Record<string, any[]>>({});
   openClaimsId: string | null = null;
   claimDescription = '';
@@ -346,6 +358,7 @@ export class ProductsPage implements OnInit {
         this.products.set(r);
         this.loading.set(false);
         this.page.set(Math.min(this.page(), Math.max(1, Math.ceil(r.length / this.pageSize))));
+        this.loadImages();
       },
       error: () => { this.loading.set(false); this.toast.show('Could not load products.', 'error'); }
     });
@@ -428,6 +441,7 @@ export class ProductsPage implements OnInit {
         delete claims[id];
         this.docsByProduct.set(docs);
         this.claimsByProduct.set(claims);
+        this.removeImage(id);
         this.toast.show('Product deleted.');
         this.load();
       },
@@ -460,6 +474,7 @@ export class ProductsPage implements OnInit {
         this.uploading.set(false);
         input.value = '';
         this.loadDocs(productId);
+        this.loadImages(true);
         this.toast.show('Document uploaded.');
       },
       error: () => {
@@ -485,6 +500,7 @@ export class ProductsPage implements OnInit {
   removeDoc(productId: string, docId: string) {
     this.api.deleteDocument(docId).subscribe(() => {
       this.loadDocs(productId);
+      this.loadImages(true);
       this.toast.show('Document deleted.');
     });
   }
@@ -582,6 +598,79 @@ export class ProductsPage implements OnInit {
       case 'Rejected': return 'badge-error';
       default: return 'badge-ghost';
     }
+  }
+
+  loadImages(reset = false) {
+    if (reset) this.clearImages();
+    this.api.getAllDocuments().subscribe({
+      next: docs => {
+        const covers: Record<string, any> = {};
+        for (const d of docs) {
+          if (!this.isImage(d.fileName)) continue;
+          const current = covers[d.productId];
+          if (!current || new Date(d.uploadedAt).getTime() > new Date(current.uploadedAt).getTime()) {
+            covers[d.productId] = d;
+          }
+        }
+        const loaded = this.imageByProduct();
+        for (const [productId, doc] of Object.entries(covers)) {
+          if (loaded[productId]) continue;
+          this.api.downloadDocument(doc.id).subscribe(blob => {
+            const url = URL.createObjectURL(blob);
+            this.objectUrls.push(url);
+            this.imageByProduct.update(map => ({ ...map, [productId]: url }));
+          });
+        }
+      },
+    });
+  }
+
+  uploadPhoto(productId: string, event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      this.toast.show('Please choose an image file.', 'error');
+      input.value = '';
+      return;
+    }
+    this.photoBusy.set(productId);
+    this.api.uploadDocument(productId, file).subscribe({
+      next: () => {
+        this.photoBusy.set(null);
+        input.value = '';
+        this.loadDocs(productId);
+        this.loadImages(true);
+        this.toast.show('Photo updated.');
+      },
+      error: () => {
+        this.photoBusy.set(null);
+        input.value = '';
+        this.toast.show('Could not upload photo.', 'error');
+      },
+    });
+  }
+
+  private isImage(name: string) {
+    return /\.(jpe?g|png)$/i.test(name ?? '');
+  }
+
+  private removeImage(productId: string) {
+    const url = this.imageByProduct()[productId];
+    if (url) URL.revokeObjectURL(url);
+    const map = { ...this.imageByProduct() };
+    delete map[productId];
+    this.imageByProduct.set(map);
+  }
+
+  private clearImages() {
+    for (const url of this.objectUrls) URL.revokeObjectURL(url);
+    this.objectUrls = [];
+    this.imageByProduct.set({});
+  }
+
+  ngOnDestroy() {
+    this.clearImages();
   }
 
   private emptyForm() { return { name: '', store: '', price: 0, purchaseDate: new Date().toISOString().slice(0, 10), warrantyMonths: 12 }; }

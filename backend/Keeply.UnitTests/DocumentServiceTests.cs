@@ -46,6 +46,23 @@ public class DocumentServiceTests
     }
 
     [Fact]
+    public async Task GetByUserAsync_ReturnsOnlyOwnedDocuments()
+    {
+        var userId = Guid.NewGuid();
+        var documents = new[]
+        {
+            new Document { Id = Guid.NewGuid(), UserId = userId, ProductId = Guid.NewGuid(), FileName = "mine.txt", FilePath = "mine", UploadedAt = DateTime.UtcNow },
+            new Document { Id = Guid.NewGuid(), UserId = Guid.NewGuid(), ProductId = Guid.NewGuid(), FileName = "other.txt", FilePath = "other", UploadedAt = DateTime.UtcNow }
+        };
+        var service = new DocumentService(new FakeDocumentRepository(documents), new FakeProductRepository());
+
+        var result = await service.GetByUserAsync(userId);
+
+        Assert.Single(result);
+        Assert.Equal("mine.txt", result[0].FileName);
+    }
+
+    [Fact]
     public async Task UploadAsync_Throws_ForInvalidExtension()
     {
         var userId = Guid.NewGuid();

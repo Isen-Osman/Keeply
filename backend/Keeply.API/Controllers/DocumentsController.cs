@@ -33,6 +33,13 @@ public class DocumentsController : ControllerBase
         }
     }
 
+    [HttpGet]
+    public async Task<IActionResult> GetAll()
+    {
+        var documents = await _documentService.GetByUserAsync(User.GetUserId());
+        return Ok(documents);
+    }
+
     [HttpGet("product/{productId:guid}")]
     public async Task<IActionResult> GetByProduct(Guid productId)
     {
@@ -47,7 +54,7 @@ public class DocumentsController : ControllerBase
         if (document is null || filePath is null || !System.IO.File.Exists(filePath))
             return NotFound();
 
-        var contentType = "application/octet-stream";
+        var contentType = ContentTypeFor(filePath);
         return PhysicalFile(filePath, contentType, document.FileName);
     }
 
@@ -57,5 +64,15 @@ public class DocumentsController : ControllerBase
         var deleted = await _documentService.DeleteAsync(id, User.GetUserId());
         return deleted ? NoContent() : NotFound();
     }
+
+    private static string ContentTypeFor(string path) =>
+        Path.GetExtension(path).ToLowerInvariant() switch
+        {
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".png" => "image/png",
+            ".pdf" => "application/pdf",
+            ".txt" => "text/plain",
+            _ => "application/octet-stream"
+        };
 
 }
