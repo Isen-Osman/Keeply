@@ -7,9 +7,9 @@ import { ProductsPage } from './pages/products/products';
 import { WarrantiesPage } from './pages/warranties/warranties';
 
 export const routes: Routes = [
-  { path: '', component: LandingPage, canActivate: [guestGuard] },
-  { path: 'login', component: LoginPage },
-  { path: 'register', component: RegisterPage },
+  { path: '', component: LandingPage },
+  { path: 'login', component: LoginPage, canActivate: [guestGuard] },
+  { path: 'register', component: RegisterPage, canActivate: [guestGuard] },
   { path: 'dashboard', loadComponent: () => import('./pages/dashboard/dashboard').then(m => m.DashboardPage), canActivate: [authGuard] },
   { path: 'products', component: ProductsPage, canActivate: [authGuard] },
   { path: 'warranties', component: WarrantiesPage, canActivate: [authGuard] },
