@@ -44,6 +44,46 @@
   --noise: 0;
 }
 
+@plugin "daisyui/theme" {
+  name: "keeplydark";
+  default: false;
+  prefersdark: true;
+  color-scheme: dark;
+
+  --color-base-100: oklch(21% 0.03 285);
+  --color-base-200: oklch(16% 0.025 285);
+  --color-base-300: oklch(30% 0.03 285);
+  --color-base-content: oklch(94% 0.01 285);
+
+  --color-primary: oklch(70% 0.19 290);
+  --color-primary-content: oklch(18% 0.03 290);
+  --color-secondary: oklch(74% 0.18 330);
+  --color-secondary-content: oklch(18% 0.03 330);
+  --color-accent: oklch(78% 0.13 195);
+  --color-accent-content: oklch(18% 0.03 195);
+  --color-neutral: oklch(30% 0.03 285);
+  --color-neutral-content: oklch(94% 0.01 285);
+
+  --color-info: oklch(74% 0.13 235);
+  --color-info-content: oklch(18% 0.03 235);
+  --color-success: oklch(74% 0.15 155);
+  --color-success-content: oklch(18% 0.03 155);
+  --color-warning: oklch(82% 0.15 80);
+  --color-warning-content: oklch(24% 0.04 80);
+  --color-error: oklch(70% 0.19 22);
+  --color-error-content: oklch(18% 0.03 22);
+
+  --radius-selector: 0.75rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1.5rem;
+
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -77,7 +117,7 @@
   }
 
   .surface {
-    @apply rounded-box border border-white/60 bg-base-100/80 shadow-xl shadow-primary/5 backdrop-blur;
+    @apply rounded-box border border-base-content/10 bg-base-100/80 shadow-xl shadow-primary/5 backdrop-blur;
   }
 
   .nav-pill {
@@ -131,4 +171,15 @@
 
 .animate-blob {
   animation: float-slow 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

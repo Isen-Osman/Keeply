@@ -1,4 +1,9 @@
-<div class="sticky top-0 z-40 border-b border-white/60 bg-base-100/70 backdrop-blur-xl">
+<a
+  href="#main"
+  class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-content"
+>Skip to content</a>
+
+<div class="sticky top-0 z-40 border-b border-base-content/10 bg-base-100/70 backdrop-blur-xl">
   <div class="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
     <a routerLink="/dashboard" class="group flex items-center gap-2.5">
       <span class="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-lg font-black text-primary-content shadow-lg shadow-primary/30 transition group-hover:scale-105 group-hover:shadow-primary/40">
@@ -8,6 +13,15 @@
     </a>
 
     <nav class="flex items-center gap-1">
+      <button
+        class="btn btn-ghost btn-circle btn-sm"
+        (click)="theme.toggle()"
+        [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+        [attr.title]="theme.isDark() ? 'Light mode' : 'Dark mode'"
+      >
+        <app-icon [name]="theme.isDark() ? 'sun' : 'moon'" [size]="18" />
+      </button>
+
       @if (auth.loggedIn()) {
         <a class="nav-pill" routerLink="/dashboard" routerLinkActive="nav-pill-active">
           <app-icon name="dashboard" [size]="18" />
@@ -38,6 +52,60 @@
     </nav>
   </div>
 </div>
-<main class="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+
+<main id="main" class="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
   <router-outlet />
 </main>
+
+<div class="toast toast-end toast-bottom z-50 gap-2" role="status" aria-live="polite">
+  @for (t of toast.toasts(); track t.id) {
+    <div
+      class="alert border shadow-lg"
+      [class.alert-success]="t.kind === 'success'"
+      [class.alert-error]="t.kind === 'error'"
+      [class.alert-info]="t.kind === 'info'"
+    >
+      <app-icon [name]="t.kind === 'success' ? 'circle-check' : t.kind === 'error' ? 'alert' : 'sparkles'" [size]="18" />
+      <span class="text-sm font-medium">{{t.message}}</span>
+      <button class="btn btn-ghost btn-xs" (click)="toast.dismiss(t.id)" aria-label="Dismiss notification">
+        <app-icon name="x" [size]="14" />
+      </button>
+    </div>
+  }
+</div>
+
+@if (confirm.state(); as c) {
+  <div
+    class="fixed inset-0 z-50 grid place-items-center bg-base-content/40 p-4 backdrop-blur-sm"
+    (click)="confirm.resolve(false)"
+    (document:keydown.escape)="confirm.resolve(false)"
+    role="presentation"
+  >
+    <div
+      class="w-full max-w-sm rounded-[1.75rem] border border-base-content/10 bg-base-100 p-6 shadow-2xl"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="confirm-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="flex items-start gap-3">
+        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-error/10 text-error">
+          <app-icon name="alert" [size]="20" />
+        </span>
+        <div>
+          <h3 id="confirm-title" class="text-lg font-bold">{{c.title || 'Are you sure?'}}</h3>
+          <p class="mt-1 text-sm text-base-content/60">{{c.message}}</p>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2">
+        <button class="btn btn-ghost btn-sm" (click)="confirm.resolve(false)">{{c.cancelText || 'Cancel'}}</button>
+        <button
+          class="btn btn-sm"
+          [class.btn-error]="c.danger"
+          [class.btn-primary]="!c.danger"
+          (click)="confirm.resolve(true)"
+        >{{c.confirmText || 'Confirm'}}</button>
+      </div>
+    </div>
+  </div>
+}
