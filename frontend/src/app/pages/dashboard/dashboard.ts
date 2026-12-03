@@ -9,10 +9,12 @@ type Segment = {
   label: string;
   value: number;
   pct: number;
+  pctLabel: number;
   dash: string;
   offset: number;
   stroke: string;
   dot: string;
+  bar: string;
 };
 
 @Component({
@@ -40,48 +42,78 @@ type Segment = {
     @if (s(); as summary) {
       <div class="grid gap-4 lg:grid-cols-3">
         <div class="rise rounded-3xl border border-base-content/10 bg-base-100/80 p-6 shadow-sm backdrop-blur">
-          <div>
-            <h2 class="text-lg font-bold">Warranty health</h2>
-            <p class="text-sm text-base-content/60">Active, expiring and expired at a glance.</p>
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold">Warranty health</h2>
+              <p class="text-sm text-base-content/60">Active, expiring and expired at a glance.</p>
+            </div>
+            @let hb = healthBadge();
+            <span class="badge badge-sm shrink-0 gap-1 border-0 {{hb.cls}}">
+              <app-icon [name]="hb.icon" [size]="12" /> {{hb.label}}
+            </span>
           </div>
 
-          <div class="mt-5 flex flex-col items-center gap-6 sm:flex-row sm:justify-between">
+          <div class="mt-6 flex flex-col items-center gap-6 sm:flex-row sm:justify-between">
             <div class="relative grid shrink-0 place-items-center">
-              <svg viewBox="0 0 100 100" class="h-40 w-40 -rotate-90">
-                <circle cx="50" cy="50" r="40" fill="none" stroke-width="12" class="stroke-base-200" pathLength="100" />
+              <svg
+                viewBox="0 0 100 100"
+                class="h-40 w-40 -rotate-90"
+                role="img"
+                [attr.aria-label]="summary.activeWarranties + ' active, ' + summary.expiringWarranties + ' expiring, ' + summary.expiredWarranties + ' expired warranties'">
+                <circle cx="50" cy="50" r="40" fill="none" stroke-width="12" class="stroke-base-200/70" pathLength="100" />
                 @for (seg of segments(); track seg.key) {
                   @if (seg.value > 0) {
                     <circle
                       cx="50" cy="50" r="40" fill="none" stroke-width="12"
+                      stroke-linecap="round"
                       pathLength="100"
                       [attr.stroke-dasharray]="seg.dash"
                       [attr.stroke-dashoffset]="-seg.offset"
-                      [class]="seg.stroke"
-                    />
+                      [class]="seg.stroke">
+                      <title>{{seg.label}}: {{seg.value}} ({{seg.pctLabel}}%)</title>
+                    </circle>
                   }
                 }
               </svg>
               <div class="absolute text-center">
-                <p class="text-3xl font-extrabold tracking-tight">{{summary.totalProducts}}</p>
-                <p class="text-xs text-base-content/50">products</p>
+                <p class="text-4xl font-extrabold tracking-tight">{{healthPct()}}<span class="text-lg font-bold text-base-content/40">%</span></p>
+                <p class="text-xs font-medium text-base-content/50">healthy</p>
               </div>
             </div>
 
-            <ul class="w-full space-y-2.5 sm:w-auto sm:min-w-[9rem]">
+            <ul class="w-full space-y-3 sm:w-auto sm:min-w-[10rem]">
               @for (seg of segments(); track seg.key) {
-                <li class="flex items-center justify-between gap-3 text-sm">
-                  <span class="flex items-center gap-2 text-base-content/70">
-                    <span [class]="seg.dot"></span>
-                    {{seg.label}}
-                  </span>
-                  <span class="font-semibold">{{seg.value}}</span>
+                <li>
+                  <div class="flex items-center justify-between gap-3 text-sm">
+                    <span class="flex items-center gap-2 text-base-content/70">
+                      <span [class]="seg.dot"></span>
+                      {{seg.label}}
+                    </span>
+                    <span class="font-semibold tabular-nums">{{seg.value}}</span>
+                  </div>
+                  <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-base-200/80">
+                    <div class="h-full rounded-full {{seg.bar}}" [style.width.%]="seg.pct"></div>
+                  </div>
                 </li>
               }
             </ul>
           </div>
 
+          <div class="mt-5 rounded-2xl bg-base-200/60 px-3.5 py-2.5 text-xs text-base-content/70">
+            @if (summary.totalProducts === 0) {
+              No products yet — add one to start tracking warranties.
+            } @else if (summary.expiredWarranties > 0) {
+              <span class="font-semibold text-error">{{summary.expiredWarranties}} expired</span> and
+              <span class="font-semibold text-warning">{{summary.expiringWarranties}} expiring soon</span> need attention.
+            } @else if (summary.expiringWarranties > 0) {
+              <span class="font-semibold text-warning">{{summary.expiringWarranties}} expiring soon</span> — renew before they lapse.
+            } @else {
+              <span class="font-semibold text-success">All warranties are healthy.</span> Nothing to do right now.
+            }
+          </div>
+
           @if (summary.totalProducts === 0) {
-            <a routerLink="/products" class="btn btn-sm btn-primary mt-5 w-full gap-1.5">
+            <a routerLink="/products" class="btn btn-sm btn-primary mt-3 w-full gap-1.5">
               <app-icon name="plus" [size]="16" /> Add your first product
             </a>
           }
@@ -234,23 +266,41 @@ export class DashboardPage implements OnInit {
     const healthy = Math.max(0, (summary.activeWarranties || 0) - expiring);
 
     const parts = [
-      { key: 'healthy', label: 'Active', value: healthy, stroke: 'stroke-success', dot: 'h-2.5 w-2.5 rounded-full bg-success' },
-      { key: 'expiring', label: 'Expiring soon', value: expiring, stroke: 'stroke-warning', dot: 'h-2.5 w-2.5 rounded-full bg-warning' },
-      { key: 'expired', label: 'Expired', value: expired, stroke: 'stroke-error', dot: 'h-2.5 w-2.5 rounded-full bg-error' },
+      { key: 'healthy', label: 'Active', value: healthy, stroke: 'stroke-success', dot: 'h-2.5 w-2.5 rounded-full bg-success', bar: 'bg-success' },
+      { key: 'expiring', label: 'Expiring soon', value: expiring, stroke: 'stroke-warning', dot: 'h-2.5 w-2.5 rounded-full bg-warning', bar: 'bg-warning' },
+      { key: 'expired', label: 'Expired', value: expired, stroke: 'stroke-error', dot: 'h-2.5 w-2.5 rounded-full bg-error', bar: 'bg-error' },
     ];
 
     let cumulative = 0;
     return parts.map(p => {
       const pct = total > 0 ? (p.value / total) * 100 : 0;
+      const gap = pct > 4 ? 1.5 : 0;
+      const shown = Math.max(0, pct - gap);
       const segment: Segment = {
         ...p,
         pct,
-        dash: `${pct} ${100 - pct}`,
+        pctLabel: Math.round(pct),
+        dash: `${shown} ${100 - shown}`,
         offset: cumulative,
       };
       cumulative += pct;
       return segment;
     });
+  });
+
+  healthPct = computed(() => {
+    const summary = this.s();
+    if (!summary || !summary.totalProducts) return 0;
+    const healthy = Math.max(0, (summary.activeWarranties || 0) - (summary.expiringWarranties || 0));
+    return Math.round((healthy / summary.totalProducts) * 100);
+  });
+
+  healthBadge = computed<{ label: string; cls: string; icon: string }>(() => {
+    const summary = this.s();
+    if (!summary || !summary.totalProducts) return { label: 'No data', cls: 'badge-ghost', icon: 'shield' };
+    if (summary.expiredWarranties > 0) return { label: 'Needs attention', cls: 'badge-error', icon: 'alert' };
+    if (summary.expiringWarranties > 0) return { label: 'Watch list', cls: 'badge-warning', icon: 'clock' };
+    return { label: 'Healthy', cls: 'badge-success', icon: 'circle-check' };
   });
 
   ngOnInit() {
