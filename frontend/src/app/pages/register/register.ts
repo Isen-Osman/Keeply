@@ -8,7 +8,7 @@ import { Icon } from '../../ui/icon';
   standalone: true, imports: [FormsModule, RouterLink, Icon],
   template: `
   <section class="rise mx-auto max-w-5xl">
-    <div class="grid overflow-hidden rounded-[2rem] border border-white/60 bg-base-100/80 shadow-2xl shadow-primary/10 backdrop-blur lg:grid-cols-2">
+    <div class="grid overflow-hidden rounded-[2rem] border border-base-content/10 bg-base-100/80 shadow-2xl shadow-primary/10 backdrop-blur lg:grid-cols-2">
       <aside class="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-secondary via-primary to-primary p-10 text-primary-content lg:flex">
         <div class="pointer-events-none absolute -right-16 -top-16 h-60 w-60 animate-blob rounded-full bg-white/15 blur-2xl"></div>
         <div class="pointer-events-none absolute -bottom-24 -left-12 h-72 w-72 animate-blob rounded-full bg-white/10 blur-3xl"></div>

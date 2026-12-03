@@ -27,7 +27,7 @@ import { Icon } from '../../ui/icon';
 
     @if (s(); as summary) {
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div class="rise group relative overflow-hidden rounded-3xl border border-white/60 bg-base-100/80 p-6 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10">
+        <div class="rise group relative overflow-hidden rounded-3xl border border-base-content/10 bg-base-100/80 p-6 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10">
           <div class="flex items-center justify-between">
             <span class="grid h-12 w-12 place-items-center rounded-2xl bg-primary/10 text-primary"><app-icon name="package" [size]="24" /></span>
             <app-icon name="trending-up" [size]="20" class="text-base-content/20" />
@@ -36,7 +36,7 @@ import { Icon } from '../../ui/icon';
           <p class="mt-1 text-sm font-medium text-base-content/60">Products</p>
         </div>
 
-        <div class="rise rise-delay-1 group relative overflow-hidden rounded-3xl border border-white/60 bg-base-100/80 p-6 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-success/10">
+        <div class="rise rise-delay-1 group relative overflow-hidden rounded-3xl border border-base-content/10 bg-base-100/80 p-6 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-success/10">
           <div class="flex items-center justify-between">
             <span class="grid h-12 w-12 place-items-center rounded-2xl bg-success/10 text-success"><app-icon name="shield-check" [size]="24" /></span>
             <span class="badge badge-success badge-sm badge-outline">Live</span>
@@ -45,7 +45,7 @@ import { Icon } from '../../ui/icon';
           <p class="mt-1 text-sm font-medium text-base-content/60">Active warranties</p>
         </div>
 
-        <div class="rise rise-delay-2 group relative overflow-hidden rounded-3xl border border-white/60 bg-base-100/80 p-6 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-warning/10">
+        <div class="rise rise-delay-2 group relative overflow-hidden rounded-3xl border border-base-content/10 bg-base-100/80 p-6 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-warning/10">
           <div class="flex items-center justify-between">
             <span class="grid h-12 w-12 place-items-center rounded-2xl bg-warning/15 text-warning"><app-icon name="clock" [size]="24" /></span>
             <span class="badge badge-warning badge-sm badge-outline">Soon</span>
@@ -54,7 +54,7 @@ import { Icon } from '../../ui/icon';
           <p class="mt-1 text-sm font-medium text-base-content/60">Expiring soon</p>
         </div>
 
-        <div class="rise group relative overflow-hidden rounded-3xl border border-white/60 bg-base-100/80 p-6 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-error/10">
+        <div class="rise group relative overflow-hidden rounded-3xl border border-base-content/10 bg-base-100/80 p-6 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-error/10">
           <div class="flex items-center justify-between">
             <span class="grid h-12 w-12 place-items-center rounded-2xl bg-error/10 text-error"><app-icon name="alert" [size]="24" /></span>
             <app-icon name="trending-up" [size]="20" class="rotate-90 text-base-content/20" />
@@ -63,7 +63,7 @@ import { Icon } from '../../ui/icon';
           <p class="mt-1 text-sm font-medium text-base-content/60">Expired</p>
         </div>
 
-        <div class="rise rise-delay-1 group relative overflow-hidden rounded-3xl border border-white/60 bg-base-100/80 p-6 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-info/10">
+        <div class="rise rise-delay-1 group relative overflow-hidden rounded-3xl border border-base-content/10 bg-base-100/80 p-6 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-info/10">
           <div class="flex items-center justify-between">
             <span class="grid h-12 w-12 place-items-center rounded-2xl bg-info/10 text-info"><app-icon name="message" [size]="24" /></span>
             <app-icon name="chevron-right" [size]="20" class="text-base-content/20" />
@@ -72,7 +72,7 @@ import { Icon } from '../../ui/icon';
           <p class="mt-1 text-sm font-medium text-base-content/60">Open claims</p>
         </div>
 
-        <div class="rise rise-delay-2 group relative overflow-hidden rounded-3xl border border-white/60 bg-base-100/80 p-6 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-secondary/10">
+        <div class="rise rise-delay-2 group relative overflow-hidden rounded-3xl border border-base-content/10 bg-base-100/80 p-6 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-secondary/10">
           <div class="flex items-center justify-between">
             <span class="grid h-12 w-12 place-items-center rounded-2xl bg-secondary/10 text-secondary"><app-icon name="file" [size]="24" /></span>
             <app-icon name="file" [size]="20" class="text-base-content/20" />
@@ -83,7 +83,7 @@ import { Icon } from '../../ui/icon';
       </div>
 
       <div class="grid gap-4 md:grid-cols-2">
-        <a routerLink="/products" class="rise group flex items-center justify-between gap-4 rounded-3xl border border-white/60 bg-base-100/80 p-6 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10">
+        <a routerLink="/products" class="rise group flex items-center justify-between gap-4 rounded-3xl border border-base-content/10 bg-base-100/80 p-6 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10">
           <div class="flex items-center gap-4">
             <span class="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-primary-content shadow-lg shadow-primary/25"><app-icon name="package" [size]="24" /></span>
             <div>
@@ -93,7 +93,7 @@ import { Icon } from '../../ui/icon';
           </div>
           <app-icon name="chevron-right" [size]="20" class="text-base-content/30 transition group-hover:translate-x-1 group-hover:text-primary" />
         </a>
-        <a routerLink="/warranties" class="rise rise-delay-1 group flex items-center justify-between gap-4 rounded-3xl border border-white/60 bg-base-100/80 p-6 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-secondary/10">
+        <a routerLink="/warranties" class="rise rise-delay-1 group flex items-center justify-between gap-4 rounded-3xl border border-base-content/10 bg-base-100/80 p-6 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-secondary/10">
           <div class="flex items-center gap-4">
             <span class="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-secondary to-primary text-primary-content shadow-lg shadow-secondary/25"><app-icon name="shield-check" [size]="24" /></span>
             <div>
@@ -105,8 +105,17 @@ import { Icon } from '../../ui/icon';
         </a>
       </div>
     } @else {
-      <div class="grid place-items-center py-24">
-        <span class="loading loading-spinner loading-lg text-primary"></span>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+          <div class="rounded-3xl border border-base-content/10 bg-base-100/80 p-6 shadow-sm">
+            <div class="flex items-center justify-between">
+              <div class="skeleton h-12 w-12 rounded-2xl"></div>
+              <div class="skeleton h-4 w-10"></div>
+            </div>
+            <div class="skeleton mt-5 h-8 w-16"></div>
+            <div class="skeleton mt-2 h-3 w-24"></div>
+          </div>
+        }
       </div>
     }
   </section>`
