@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../ui/icon';
+import { AuthService } from '../../core/auth.service';
 
 @Component({
   standalone: true,
@@ -20,10 +21,17 @@ import { Icon } from '../../ui/icon';
           Keeply keeps your products, receipts, expiry dates and claims in one calm, organized place — so you never miss a deadline again.
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <a routerLink="/register" class="btn btn-primary btn-lg gap-2 shadow-lg shadow-primary/25">
-            Get started free <app-icon name="arrow-right" [size]="18" />
-          </a>
-          <a routerLink="/login" class="btn btn-ghost btn-lg gap-2">Sign in</a>
+          @if (auth.loggedIn()) {
+            <a routerLink="/dashboard" class="btn btn-primary btn-lg gap-2 shadow-lg shadow-primary/25">
+              Open dashboard <app-icon name="arrow-right" [size]="18" />
+            </a>
+            <a routerLink="/products" class="btn btn-ghost btn-lg gap-2">View products</a>
+          } @else {
+            <a routerLink="/register" class="btn btn-primary btn-lg gap-2 shadow-lg shadow-primary/25">
+              Get started free <app-icon name="arrow-right" [size]="18" />
+            </a>
+            <a routerLink="/login" class="btn btn-ghost btn-lg gap-2">Sign in</a>
+          }
         </div>
         <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-base-content/60">
           <span class="inline-flex items-center gap-2"><app-icon name="check" [size]="16" class="text-success" /> No credit card</span>
@@ -115,10 +123,17 @@ import { Icon } from '../../ui/icon';
         <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Stop losing track of your warranties.</h2>
         <p class="mt-3 text-primary-content/80">Create your free account today and keep everything in one place.</p>
         <div class="mt-7 flex flex-wrap justify-center gap-3">
-          <a routerLink="/register" class="btn gap-2 border-0 bg-white text-primary shadow-lg shadow-black/5 hover:bg-white/90">
-            Create free account <app-icon name="arrow-right" [size]="18" />
-          </a>
-          <a routerLink="/login" class="btn border-0 bg-white/15 text-primary-content hover:bg-white/25">Sign in</a>
+          @if (auth.loggedIn()) {
+            <a routerLink="/dashboard" class="btn gap-2 border-0 bg-white text-primary shadow-lg shadow-black/5 hover:bg-white/90">
+              Open dashboard <app-icon name="arrow-right" [size]="18" />
+            </a>
+            <a routerLink="/warranties" class="btn border-0 bg-white/15 text-primary-content hover:bg-white/25">Review warranties</a>
+          } @else {
+            <a routerLink="/register" class="btn gap-2 border-0 bg-white text-primary shadow-lg shadow-black/5 hover:bg-white/90">
+              Create free account <app-icon name="arrow-right" [size]="18" />
+            </a>
+            <a routerLink="/login" class="btn border-0 bg-white/15 text-primary-content hover:bg-white/25">Sign in</a>
+          }
         </div>
       </div>
     </section>
@@ -130,13 +145,20 @@ import { Icon } from '../../ui/icon';
         <span>— warranty tracking made simple.</span>
       </div>
       <div class="flex items-center gap-4">
-        <a routerLink="/login" class="hover:text-primary">Login</a>
-        <a routerLink="/register" class="hover:text-primary">Register</a>
+        @if (auth.loggedIn()) {
+          <a routerLink="/dashboard" class="hover:text-primary">Dashboard</a>
+          <a routerLink="/warranties" class="hover:text-primary">Warranties</a>
+        } @else {
+          <a routerLink="/login" class="hover:text-primary">Login</a>
+          <a routerLink="/register" class="hover:text-primary">Register</a>
+        }
       </div>
     </footer>
   </div>`
 })
 export class LandingPage {
+  auth = inject(AuthService);
+
   preview = [
     { name: 'MacBook Pro', meta: 'Expires Mar 12, 2027', status: 'Active', cls: 'badge-success', icon: 'package' },
     { name: 'Espresso machine', meta: '12 days left', status: 'Expiring', cls: 'badge-warning', icon: 'clock' },
