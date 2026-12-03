@@ -53,7 +53,7 @@ type Segment = {
             </span>
           </div>
 
-          <div class="mt-6 flex flex-col items-center gap-6 sm:flex-row sm:justify-between">
+          <div class="mt-6 flex flex-col items-center gap-6">
             <div class="relative grid shrink-0 place-items-center">
               <svg
                 viewBox="0 0 100 100"
@@ -81,7 +81,7 @@ type Segment = {
               </div>
             </div>
 
-            <ul class="w-full space-y-3 sm:w-auto sm:min-w-[10rem]">
+            <ul class="w-full space-y-3">
               @for (seg of segments(); track seg.key) {
                 <li>
                   <div class="flex items-center justify-between gap-3 text-sm">
