@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-keeply}
+      POSTGRES_USER: ${POSTGRES_USER:-keeply}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-keeply}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-keeply} -d ${POSTGRES_DB:-keeply}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: 5145
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-keeply};Username=${POSTGRES_USER:-keeply};Password=${POSTGRES_PASSWORD:-keeply}
+      Jwt__Key: ${JWT_KEY:-local-dev-secret-change-me-keeply-1234567890}
+      Jwt__Issuer: Keeply
+      Jwt__Audience: Keeply
+    ports:
+      - 5145:5145
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - 4200:80
+    depends_on:
+      - backend
+
+volumes:
+  postgres-data:

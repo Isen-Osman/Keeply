@@ -1,0 +1,9 @@
+**/.git
+**/.idea
+**/.vs
+**/bin
+**/obj
+**/dist
+**/node_modules
+**/*.user
+**/.env
