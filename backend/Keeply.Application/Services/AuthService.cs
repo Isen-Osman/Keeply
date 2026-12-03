@@ -70,6 +70,26 @@ public class AuthService
         return true;
     }
 
+    public async Task<UserProfileResponse?> GetProfileAsync(Guid userId)
+    {
+        var user = await _userRepository.GetByIdAsync(userId);
+        return user is null ? null : new UserProfileResponse(user.Id, user.Email);
+    }
+
+    public async Task<ChangePasswordResult> ChangePasswordAsync(Guid userId, ChangePasswordRequest request)
+    {
+        var user = await _userRepository.GetByIdAsync(userId);
+        if (user is null)
+            return ChangePasswordResult.NotFound;
+
+        if (!_passwordHasher.Verify(request.CurrentPassword, user.PasswordHash))
+            return ChangePasswordResult.IncorrectPassword;
+
+        user.PasswordHash = _passwordHasher.Hash(request.NewPassword);
+        await _userRepository.UpdateAsync(user);
+        return ChangePasswordResult.Success;
+    }
+
     private AuthResponse CreateAuthResponse(User user)
     {
         return new AuthResponse(_jwtTokenGenerator.Generate(user), user.RefreshToken!);
